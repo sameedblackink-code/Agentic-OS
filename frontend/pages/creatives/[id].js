@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
 
 export default function CreativeApproval() {
   const router = useRouter();
@@ -65,69 +66,187 @@ export default function CreativeApproval() {
     }
   };
 
-  if (loading) return <div className="text-center mt-20 text-slate-400">Loading creative...</div>;
+  if (loading) return <div className="text-center mt-20 text-slate-400">Loading ad copy details...</div>;
   if (!creative) return <div className="text-center mt-20 text-red-400">Creative not found.</div>;
 
   return (
-    <div className="max-w-2xl mx-auto mt-10 space-y-6">
-      <div className="glass-panel p-8">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold text-white">Creative Approval Gate</h1>
-          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-            creative.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' :
-            creative.status === 'rejected' ? 'bg-red-500/20 text-red-300' :
-            'bg-amber-500/20 text-amber-300'
-          }`}>
-            {creative.status.toUpperCase()}
-          </span>
-        </div>
-
-        <div className="bg-slate-900/50 rounded-xl border border-slate-700/50 overflow-hidden mb-8">
-          <div className="p-4 border-b border-slate-700/50 bg-slate-800/50">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Headline</span>
-            <h3 className="text-lg font-bold text-white mt-1">{creative.headline}</h3>
-          </div>
-          <div className="p-4 border-b border-slate-700/50">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Primary Text</span>
-            <p className="text-slate-200 mt-2">{creative.body_copy}</p>
-          </div>
-          <div className="p-4 bg-slate-800/30 flex justify-between items-center">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">CTA Button</span>
-            <span className="px-4 py-2 bg-slate-700 rounded-md text-sm font-semibold">{creative.call_to_action}</span>
-          </div>
-        </div>
-
-        {creative.status === 'pending_approval' && (
-          <div className="flex gap-4">
-            <button onClick={() => handleReview('reject')} disabled={actionLoading} className="flex-1 py-3 px-4 bg-slate-800 hover:bg-red-900/50 text-red-400 rounded-lg transition-colors border border-red-900/30 font-semibold">
-              Reject
-            </button>
-            <button onClick={() => handleReview('approve')} disabled={actionLoading} className="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow-lg shadow-emerald-500/20 transition-all font-semibold">
-              Approve Creative
-            </button>
-          </div>
-        )}
-
-        {creative.status === 'approved' && !campaignResult && (
-          <button onClick={launchCampaign} disabled={campaignLoading} className="w-full btn-primary bg-gradient-to-r from-blue-600 to-indigo-600 py-4 text-lg">
-            {campaignLoading ? 'Launching Campaign...' : 'Launch Meta Ads Campaign'}
-          </button>
-        )}
+    <div className="max-w-6xl mx-auto mt-6 px-4 space-y-6">
+      {/* Back navigation */}
+      <div>
+        <Link href={`/leads/${creative.lead_id}`} className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold uppercase tracking-wider">
+          ← Back to Lead Details
+        </Link>
       </div>
 
-      {campaignResult && (
-        <div className="glass-panel p-8 border-blue-500/30">
-          <h2 className="text-xl font-bold text-blue-400 mb-4">🚀 Campaign Launched (Stub Mode)</h2>
-          <div className="bg-slate-900/50 p-4 rounded-lg text-sm text-slate-300 font-mono">
-            <p className="mb-2"><span className="text-slate-500">ID:</span> {campaignResult.id}</p>
-            <p className="mb-2"><span className="text-slate-500">Name:</span> {campaignResult.campaign_name}</p>
-            <p className="mb-2"><span className="text-slate-500">Status:</span> {campaignResult.status}</p>
-            <p className="text-emerald-400 mt-4 border-t border-slate-700/50 pt-4">
-              {campaignResult.meta_response.note}
-            </p>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Left Side: Creative Review Form & Actions (Col span 5) */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="glass-panel p-6">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-bold text-white">Approval Gate</h2>
+              <span className={`px-3 py-1 rounded-full text-xs font-extrabold tracking-wider ${
+                creative.status === 'approved' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+                creative.status === 'rejected' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
+                'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+              }`}>
+                {creative.status.toUpperCase()}
+              </span>
+            </div>
+
+            <div className="space-y-4 text-sm text-slate-355 mb-8">
+              <p className="text-slate-400 leading-relaxed">
+                This asset was generated autonomously by the real estate agent system. Verify copywriting constraints and visual elements prior to pushing to Meta Marketing APIs.
+              </p>
+              
+              <div className="border-t border-white/5 pt-4 space-y-2">
+                <div className="flex justify-between"><span className="text-slate-500">Asset UUID:</span><span className="font-mono text-slate-300 text-xs">{creative.id.substring(0, 16)}...</span></div>
+                <div className="flex justify-between"><span className="text-slate-500">LLM Model:</span><span className="font-mono text-slate-300 text-xs">{creative.llm_model}</span></div>
+                <div className="flex justify-between"><span className="text-slate-500">Associated Lead ID:</span><Link href={`/leads/${creative.lead_id}`} className="text-indigo-400 hover:underline font-mono text-xs">{creative.lead_id.substring(0, 16)}...</Link></div>
+              </div>
+            </div>
+
+            {/* Approval Gate Decision Buttons */}
+            {creative.status === 'pending_approval' && (
+              <div className="flex gap-4">
+                <button 
+                  onClick={() => handleReview('reject')} 
+                  disabled={actionLoading} 
+                  className="flex-1 py-3 px-4 bg-slate-900 border border-red-500/30 hover:bg-red-950/20 text-red-400 rounded-lg transition-colors font-semibold text-sm"
+                >
+                  Reject Copy
+                </button>
+                <button 
+                  onClick={() => handleReview('approve')} 
+                  disabled={actionLoading} 
+                  className="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow-lg shadow-emerald-500/20 transition-all font-semibold text-sm"
+                >
+                  Approve Asset
+                </button>
+              </div>
+            )}
+
+            {/* Launch Campaign */}
+            {creative.status === 'approved' && !campaignResult && (
+              <button 
+                onClick={launchCampaign} 
+                disabled={campaignLoading} 
+                className="w-full btn-primary bg-gradient-to-r from-blue-600 to-indigo-600 shadow-blue-600/20 py-3.5 text-base font-bold"
+              >
+                {campaignLoading ? (
+                  <>
+                    <span className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full mr-2"></span>
+                    Launching Campaign...
+                  </>
+                ) : (
+                  'Launch Meta Ads Campaign'
+                )}
+              </button>
+            )}
+
+            {creative.status === 'rejected' && (
+              <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm p-4 rounded-xl text-center">
+                This creative was rejected by the supervisor and cannot be submitted.
+              </div>
+            )}
+          </div>
+
+          {/* Campaign Launch Result Log (Clean Terminal Mockup) */}
+          {campaignResult && (
+            <div className="glass-panel p-6 border-blue-500/20 animate-in fade-in slide-in-from-bottom-4">
+              <h3 className="text-sm font-bold text-blue-400 mb-3 uppercase tracking-wider">🚀 Meta Ads Stub Response</h3>
+              <div className="bg-slate-950 p-4 rounded-xl text-xs text-slate-300 font-mono space-y-2 border border-white/5 shadow-inner">
+                <p><span className="text-slate-500">ID:</span> {campaignResult.id}</p>
+                <p><span className="text-slate-500">Name:</span> {campaignResult.campaign_name}</p>
+                <p><span className="text-slate-500">Mode:</span> STUB_SANDBOX</p>
+                <p><span className="text-slate-500">Campaign ID:</span> {campaignResult.meta_response.mock_campaign_id}</p>
+                <p><span className="text-slate-500">AdSet ID:</span> {campaignResult.meta_response.mock_adset_id}</p>
+                <p className="text-emerald-400 border-t border-white/5 pt-2.5 mt-2">
+                  {campaignResult.meta_response.note}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right Side: Pixel-Perfect Facebook Ad Preview (Col span 7) */}
+        <div className="lg:col-span-7 flex flex-col items-center">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 align-self-start w-full">Facebook Feed Live Preview</span>
+          
+          {/* Ad Card mockup container */}
+          <div className="w-full max-w-md bg-[#18191a] border border-[#3e4042] rounded-xl shadow-2xl text-[#e4e6eb] font-sans overflow-hidden">
+            {/* Post Header */}
+            <div className="flex items-center justify-between p-4">
+              <div className="flex items-center gap-3">
+                {/* Profile Circle Avatar */}
+                <div className="h-10 w-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center font-bold text-white shadow-md text-sm border border-white/10">
+                  B
+                </div>
+                <div>
+                  <h4 className="font-semibold text-sm hover:underline cursor-pointer">Boutique Property Advisors</h4>
+                  <span className="text-[#b0b3b8] text-xs flex items-center gap-1">
+                    Sponsored · 🌐
+                  </span>
+                </div>
+              </div>
+              <button className="text-[#b0b3b8] hover:bg-white/5 h-8 w-8 rounded-full flex items-center justify-center font-bold text-lg">
+                ···
+              </button>
+            </div>
+
+            {/* Post Text */}
+            <div className="px-4 pb-3 text-sm leading-relaxed text-[#e4e6eb] font-normal whitespace-pre-wrap">
+              {creative.body_copy}
+            </div>
+
+            {/* Ad Image - Luxury Lisbon Villa */}
+            <div className="relative aspect-video bg-slate-900 border-y border-[#3e4042] overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80" 
+                alt="Luxury Villa in Portugal"
+                className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+              />
+              <span className="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-white text-xxs font-bold uppercase py-1 px-2.5 rounded border border-white/10 tracking-widest">
+                Lisbon Exclusive
+              </span>
+            </div>
+
+            {/* Ad Action Info Bar */}
+            <div className="bg-[#242526] p-3 flex justify-between items-center gap-4">
+              <div className="flex-1 min-w-0">
+                <span className="text-[#b0b3b8] text-xxs uppercase tracking-wider block font-semibold truncate">
+                  BOUTIQUE-REAL-ESTATE-LISBON.COM
+                </span>
+                <h4 className="text-sm font-bold text-[#e4e6eb] mt-0.5 truncate leading-tight">
+                  {creative.headline}
+                </h4>
+                <p className="text-[#b0b3b8] text-xs truncate mt-0.5">
+                  Exclusive off-market viewings for qualified investors.
+                </p>
+              </div>
+              {/* Ad Button */}
+              <button className="bg-[#3a3b3c] hover:bg-[#4e4f50] text-white text-xs font-bold py-2 px-4 rounded-md transition-colors border border-[#4e4f50] shrink-0">
+                {creative.call_to_action}
+              </button>
+            </div>
+
+            {/* Facebook Post Interactions mockup */}
+            <div className="px-4 py-2 border-t border-[#3e4042] bg-[#18191a] flex justify-between items-center text-xs text-[#b0b3b8]">
+              <div className="flex items-center gap-1.5 hover:underline cursor-pointer">
+                <span className="text-blue-500">👍</span>
+                <span className="text-red-500">❤️</span>
+                <span>42 Likes</span>
+              </div>
+              <div className="flex gap-4">
+                <span className="hover:underline cursor-pointer">3 Comments</span>
+                <span className="hover:underline cursor-pointer">5 Shares</span>
+              </div>
+            </div>
           </div>
         </div>
-      )}
+
+      </div>
     </div>
   );
 }
+
