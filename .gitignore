@@ -3,3 +3,7 @@ __pycache__/
 .next/
 node_modules/
 agentic.db
+
+# Local presentation prep — not part of the submission deliverable
+DEMO_SCRIPT_DETAILED.txt
+WALKTHROUGH_SCRIPT.md
