@@ -104,6 +104,13 @@ export default function CreativeApproval() {
                 <div className="flex justify-between"><span className="text-slate-500">LLM Model:</span><span className="font-mono text-slate-300 text-xs">{creative.llm_model}</span></div>
                 <div className="flex justify-between"><span className="text-slate-500">Associated Lead ID:</span><Link href={`/leads/${creative.lead_id}`} className="text-indigo-400 hover:underline font-mono text-xs">{creative.lead_id.substring(0, 16)}...</Link></div>
               </div>
+
+              {creative.image_prompt && (
+                <div className="border-t border-white/5 pt-4">
+                  <span className="text-slate-500 block text-xs font-bold uppercase tracking-wider mb-2">AI Image Prompt Generation</span>
+                  <p className="text-xs text-slate-300 bg-slate-950 p-3 rounded-lg border border-white/5 font-mono italic leading-relaxed">{creative.image_prompt}</p>
+                </div>
+              )}
             </div>
 
             {/* Approval Gate Decision Buttons */}
@@ -174,64 +181,64 @@ export default function CreativeApproval() {
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 align-self-start w-full">Facebook Feed Live Preview</span>
           
           {/* Ad Card mockup container */}
-          <div className="w-full max-w-md bg-[#18191a] border border-[#3e4042] rounded-xl shadow-2xl text-[#e4e6eb] font-sans overflow-hidden">
+          <div className="w-full max-w-md fb-client-mock border fb-client-border rounded-xl shadow-2xl fb-client-text font-sans overflow-hidden">
             {/* Post Header */}
             <div className="flex items-center justify-between p-4">
               <div className="flex items-center gap-3">
                 {/* Profile Circle Avatar */}
-                <div className="h-10 w-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center font-bold text-white shadow-md text-sm border border-white/10">
+                <div className="h-10 w-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center font-bold text-white shadow-md text-sm border fb-client-border">
                   B
                 </div>
                 <div>
                   <h4 className="font-semibold text-sm hover:underline cursor-pointer">Boutique Property Advisors</h4>
-                  <span className="text-[#b0b3b8] text-xs flex items-center gap-1">
+                  <span className="fb-client-muted text-xs flex items-center gap-1">
                     Sponsored · 🌐
                   </span>
                 </div>
               </div>
-              <button className="text-[#b0b3b8] hover:bg-white/5 h-8 w-8 rounded-full flex items-center justify-center font-bold text-lg">
+              <button className="fb-client-muted hover:bg-slate-800/10 h-8 w-8 rounded-full flex items-center justify-center font-bold text-lg transition-colors">
                 ···
               </button>
             </div>
 
             {/* Post Text */}
-            <div className="px-4 pb-3 text-sm leading-relaxed text-[#e4e6eb] font-normal whitespace-pre-wrap">
+            <div className="px-4 pb-3 text-sm leading-relaxed fb-client-text font-normal whitespace-pre-wrap">
               {creative.body_copy}
             </div>
 
-            {/* Ad Image - Luxury Lisbon Villa */}
-            <div className="relative aspect-video bg-slate-900 border-y border-[#3e4042] overflow-hidden">
+            {/* Ad Image - Dynamic Property */}
+            <div className="relative aspect-video bg-slate-900 border-y fb-client-border overflow-hidden">
               <img 
-                src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80" 
-                alt="Luxury Villa in Portugal"
+                src={creative.image_url || "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80"} 
+                alt={creative.image_prompt || "Luxury Property in Portugal"}
                 className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
               />
               <span className="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-white text-xxs font-bold uppercase py-1 px-2.5 rounded border border-white/10 tracking-widest">
-                Lisbon Exclusive
+                {creative.lead_location || 'Property'} Exclusive
               </span>
             </div>
 
             {/* Ad Action Info Bar */}
-            <div className="bg-[#242526] p-3 flex justify-between items-center gap-4">
+            <div className="fb-client-bar p-3 flex justify-between items-center gap-4 border-b fb-client-border">
               <div className="flex-1 min-w-0">
-                <span className="text-[#b0b3b8] text-xxs uppercase tracking-wider block font-semibold truncate">
-                  BOUTIQUE-REAL-ESTATE-LISBON.COM
+                <span className="fb-client-muted text-xxs uppercase tracking-wider block font-semibold truncate">
+                  BOUTIQUE-REAL-ESTATE-{(creative.lead_location || 'LISBON').toUpperCase()}.COM
                 </span>
-                <h4 className="text-sm font-bold text-[#e4e6eb] mt-0.5 truncate leading-tight">
+                <h4 className="text-sm font-bold fb-client-text mt-0.5 truncate leading-tight">
                   {creative.headline}
                 </h4>
-                <p className="text-[#b0b3b8] text-xs truncate mt-0.5">
+                <p className="fb-client-muted text-xs truncate mt-0.5">
                   Exclusive off-market viewings for qualified investors.
                 </p>
               </div>
               {/* Ad Button */}
-              <button className="bg-[#3a3b3c] hover:bg-[#4e4f50] text-white text-xs font-bold py-2 px-4 rounded-md transition-colors border border-[#4e4f50] shrink-0">
+              <button className="fb-client-btn text-xs font-bold py-2 px-4 rounded-md transition-colors shrink-0">
                 {creative.call_to_action}
               </button>
             </div>
 
             {/* Facebook Post Interactions mockup */}
-            <div className="px-4 py-2 border-t border-[#3e4042] bg-[#18191a] flex justify-between items-center text-xs text-[#b0b3b8]">
+            <div className="px-4 py-2 bg-transparent flex justify-between items-center text-xs fb-client-muted">
               <div className="flex items-center gap-1.5 hover:underline cursor-pointer">
                 <span className="text-blue-500">👍</span>
                 <span className="text-red-500">❤️</span>

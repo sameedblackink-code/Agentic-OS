@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Fragment } from 'react';
 import Link from 'next/link';
 
 export default function AuditLog() {
@@ -7,6 +7,8 @@ export default function AuditLog() {
   const [expandedLogId, setExpandedLogId] = useState(null);
   const [filterCategory, setFilterCategory] = useState('all'); // all, leads, ai, approvals, campaigns
   const [searchQuery, setSearchQuery] = useState('');
+  const [verifyResult, setVerifyResult] = useState(null);
+  const [verifying, setVerifying] = useState(false);
 
   const fetchLogs = async () => {
     setLoading(true);
@@ -19,6 +21,21 @@ export default function AuditLog() {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const verifyChain = async () => {
+    setVerifying(true);
+    setVerifyResult(null);
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      const res = await fetch(`${apiUrl}/audit/verify`);
+      const data = await res.json();
+      setVerifyResult(data);
+    } catch (err) {
+      setVerifyResult({ valid: false, error: 'Verification request failed' });
+    } finally {
+      setVerifying(false);
     }
   };
 
@@ -89,8 +106,38 @@ export default function AuditLog() {
           <button onClick={fetchLogs} className="btn-primary py-2.5 px-5 text-sm bg-slate-900 border border-white/10 hover:border-white/20 hover:bg-slate-800">
             Refresh Register
           </button>
+          <button onClick={verifyChain} disabled={verifying} className="btn-primary py-2.5 px-5 text-sm bg-gradient-to-r from-emerald-600 to-teal-600 border border-transparent shadow-lg shadow-emerald-500/20 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-60">
+            {verifying ? 'Verifying…' : 'Verify Chain Integrity'}
+          </button>
         </div>
       </div>
+
+      {/* Hash-chain verification result */}
+      {verifyResult && (
+        <div className={`glass-panel p-4 mb-6 border ${verifyResult.valid ? 'border-emerald-500/30' : 'border-red-500/40'}`}>
+          {verifyResult.valid ? (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+              <span className="font-bold text-emerald-400 flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-400"></span>
+                Chain intact — append-only verified
+              </span>
+              <span className="text-slate-400">{verifyResult.verified_entries} / {verifyResult.total_entries} entries verified</span>
+              <span className="text-slate-500 font-mono text-xs">head: {verifyResult.head_hash?.slice(0, 24)}…</span>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+              <span className="font-bold text-red-400 flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-red-400"></span>
+                TAMPERING DETECTED — chain broken
+              </span>
+              {verifyResult.broken_at_seq != null && (
+                <span className="text-slate-400">first broken entry: seq #{verifyResult.broken_at_seq} ({verifyResult.reason})</span>
+              )}
+              {verifyResult.error && <span className="text-slate-400">{verifyResult.error}</span>}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Control Panel */}
       <div className="glass-panel p-5 mb-6 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
@@ -152,7 +199,7 @@ export default function AuditLog() {
                 const isExpanded = expandedLogId === log.id;
                 
                 return (
-                  <>
+                  <Fragment key={log.id}>
                     <tr 
                       key={log.id} 
                       onClick={() => toggleExpand(log.id)}
@@ -265,7 +312,7 @@ export default function AuditLog() {
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 );
               })}
               {filteredLogs.length === 0 && !loading && (

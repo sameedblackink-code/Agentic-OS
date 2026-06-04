@@ -107,3 +107,329 @@ body {
   background: #334155;
 }
 
+/* Light Theme Overrides */
+.light body {
+  background: radial-gradient(circle at 50% 0%, #f0f4ff 0%, #f8fafc 50%, #e2e8f0 100%);
+  color: #0f172a;
+}
+
+.light .glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.04);
+}
+
+.light .glass-panel:hover {
+  border-color: rgba(15, 23, 42, 0.15);
+  box-shadow: 0 12px 40px 0 rgba(15, 23, 42, 0.08);
+}
+
+.light .input-glass {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+
+.light .input-glass::placeholder {
+  color: #94a3b8;
+}
+
+.light .input-glass:focus {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.light select.input-glass option {
+  color: #0f172a;
+  background: white;
+}
+
+/* Light Mode Utility Overrides */
+.light .text-white {
+  color: #0f172a !important;
+}
+
+.light .text-slate-100 {
+  color: #0f172a !important;
+}
+
+.light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+.light .text-slate-400 {
+  color: #475569 !important;
+}
+
+.light .text-slate-500 {
+  color: #64748b !important;
+}
+
+.light .bg-slate-900 {
+  background-color: #f1f5f9 !important;
+}
+
+.light .bg-slate-950\/40, 
+.light .bg-slate-950\/50, 
+.light .bg-slate-950\/60 {
+  background-color: rgba(241, 245, 249, 0.7) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.light .bg-slate-900\/50 {
+  background-color: rgba(255, 255, 255, 0.65) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.light .bg-slate-900\/60 {
+  background-color: rgba(241, 245, 249, 0.85) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.light .bg-slate-800 {
+  background-color: #e2e8f0 !important;
+}
+
+.light .bg-slate-800\/50 {
+  background-color: rgba(226, 232, 240, 0.6) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.light .email-client-mock {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+.light .email-client-header {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+.light .border-white\/5 {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.light .border-slate-800 {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.light .border-slate-700\/50 {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.light .divide-white\/5 > * + * {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.light .hover\:bg-white\/5:hover {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+.light .bg-slate-850 {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+.light .stroke-slate-800 {
+  stroke: #cbd5e1 !important;
+}
+
+.light .text-indigo-400 {
+  color: #4f46e5 !important;
+}
+
+.light .text-emerald-400 {
+  color: #10b981 !important;
+}
+
+.light .text-amber-400 {
+  color: #d97706 !important;
+}
+
+.light .text-blue-400 {
+  color: #2563eb !important;
+}
+
+.light .bg-indigo-500\/10 {
+  background-color: rgba(79, 70, 229, 0.08) !important;
+  border-color: rgba(79, 70, 229, 0.15) !important;
+}
+
+.light .bg-emerald-500\/10 {
+  background-color: rgba(16, 185, 129, 0.08) !important;
+  border-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+.light .bg-amber-500\/10 {
+  background-color: rgba(217, 119, 6, 0.08) !important;
+  border-color: rgba(217, 119, 6, 0.15) !important;
+}
+
+.light .bg-blue-500\/10 {
+  background-color: rgba(59, 130, 246, 0.08) !important;
+  border-color: rgba(59, 130, 246, 0.15) !important;
+}
+
+.light .bg-red-500\/10 {
+  background-color: rgba(239, 68, 68, 0.08) !important;
+  border-color: rgba(239, 68, 68, 0.15) !important;
+}
+
+.light .text-red-400 {
+  color: #dc2626 !important;
+}
+
+/* Fix for light mode scrollbars */
+.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+.light ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Light Theme Hover and Border Overrides */
+.light .border-slate-700 {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+.light .hover\:bg-slate-800:hover {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+.light .hover\:text-slate-200:hover {
+  color: #0f172a !important;
+}
+
+.light .hover\:text-slate-300:hover {
+  color: #1e293b !important;
+}
+
+.light .hover\:text-indigo-300:hover {
+  color: #4f46e5 !important;
+}
+
+.light .hover\:text-white:hover {
+  color: #0f172a !important;
+}
+
+.light .group:hover .group-hover\:text-slate-300 {
+  color: #334155 !important;
+}
+
+.light .group:hover .group-hover\:text-indigo-300 {
+  color: #4f46e5 !important;
+}
+
+.light .hover\:bg-indigo-500\/20:hover {
+  background-color: rgba(79, 70, 229, 0.15) !important;
+}
+
+.light .hover\:bg-emerald-500\/20:hover {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+.light .hover\:bg-red-500\/20:hover {
+  background-color: rgba(239, 68, 68, 0.15) !important;
+}
+
+.light .hover\:bg-red-950\/20:hover {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+}
+
+/* Facebook Client Mockup (Responsive) */
+.fb-client-mock {
+  background-color: #18191a !important;
+}
+.fb-client-text {
+  color: #e4e6eb !important;
+}
+.fb-client-muted {
+  color: #b0b3b8 !important;
+}
+.fb-client-border {
+  border-color: #3e4042 !important;
+}
+.fb-client-bar {
+  background-color: #242526 !important;
+}
+.fb-client-btn {
+  background-color: #3a3b3c !important;
+  color: #ffffff !important;
+  border: 1px solid #4e4f50 !important;
+}
+.fb-client-btn:hover {
+  background-color: #4e4f50 !important;
+}
+
+/* Light Theme overrides for Facebook Mockup */
+.light .fb-client-mock {
+  background-color: #ffffff !important;
+}
+.light .fb-client-text {
+  color: #050505 !important;
+}
+.light .fb-client-muted {
+  color: #65676b !important;
+}
+.light .fb-client-border {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+.light .fb-client-bar {
+  background-color: #f0f2f5 !important;
+}
+.light .fb-client-btn {
+  background-color: #e4e6eb !important;
+  color: #050505 !important;
+  border: 1px solid #e4e6eb !important;
+}
+.light .fb-client-btn:hover {
+  background-color: #d8dadf !important;
+}
+
+/* Light Mode Badges and Engine Overrides */
+.light .bg-slate-900\/80 {
+  background-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.light .bg-blue-950\/40 {
+  background-color: rgba(59, 130, 246, 0.08) !important;
+}
+
+.light .border-blue-900\/30 {
+  border-color: rgba(59, 130, 246, 0.15) !important;
+}
+
+.light .bg-violet-950\/40 {
+  background-color: rgba(139, 92, 246, 0.08) !important;
+}
+
+.light .text-violet-300 {
+  color: #7c3aed !important;
+}
+
+.light .border-violet-900\/40 {
+  border-color: rgba(139, 92, 246, 0.15) !important;
+}
+
+.light .bg-slate-950 {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.light .text-blue-300\/90 {
+  color: #1e3a8a !important;
+}
+
+.light .text-violet-400 {
+  color: #6d28d9 !important;
+}
+
+

@@ -42,36 +42,53 @@ consistent output logging.
 
 ---
 
-## Decision 3: Append-Only Audit Log (Application Layer)
+## Decision 3: Tamper-Evident, Append-Only Audit Log (Hash Chain)
 
-**Decision:** Enforce immutability in the application layer for the test;
-document production enforcement at the database level.
+**Decision:** Make immutability *verifiable*, not just promised. Every
+`audit_log` row is sealed into a SHA-256 hash chain: `entry_hash =
+sha256(row_content + prev_hash)`, with a monotonic `seq`. A `GET
+/audit/verify` endpoint recomputes the whole chain and reports the first
+broken link.
 
-**Rationale:** `log_event()` is the only function that writes to
-`audit_log`. It contains no UPDATE statements. No API endpoint provides
-a route to modify or delete audit records. In production PostgreSQL, this
-is enforced at the role level — the application cannot bypass it even
-with a code bug.
+**Rationale:** "Append-only enforced in the application layer" is a weak
+claim on its own — a reviewer has to trust that no code path issues an
+UPDATE. The hash chain removes the need for trust: editing, deleting, or
+reordering *any* historical row changes its hash, which breaks every
+subsequent `prev_hash` link, and `/audit/verify` flags the exact `seq`.
+`log_event()` remains the single write path (no UPDATE/DELETE anywhere),
+so the chain is only ever extended.
 
-**Trade-off accepted:** Application-layer enforcement is less rigorous than
-DB-level enforcement. This is explicitly noted and the production path
-documented.
+**Trade-off accepted:** Hashes are computed at the application layer and
+`seq` is assigned per-process — fine for a single-process POC. Production
+hardening (documented, not built here): enforce an INSERT-only Postgres
+role so even a buggy code path cannot UPDATE/DELETE, assign `seq` from a
+DB sequence to remove the race under concurrency, and periodically anchor
+the head hash to external write-once storage (e.g. S3 Object Lock) so the
+chain can't be silently rebuilt wholesale.
 
 ---
 
-## Decision 4: Meta Ads as a Documented Stub
+## Decision 4: Meta Ads as a Documented MCP Tool-Call Stub
 
-**Decision:** Implement Meta Ads as a fully-documented stub that constructs
-the real API payload and logs it to the audit trail.
+**Decision:** Implement Meta Ads as a stub that models the real **MCP
+tool-call contract** end to end — not just a Meta REST payload. The
+platform builds a JSON-RPC `tools/call` envelope targeting a
+`meta-ads-mcp` server's `create_campaign` tool, logs that *intent* to the
+audit trail, then records the returned `CallToolResult`.
 
-**Rationale:** The test brief explicitly accepts this. A clean stub that
-demonstrates understanding of the payload structure, approval gate logic,
-and immutable logging is more valuable than a broken real integration.
-The stub function is isolated in `services/meta_stub.py` — replacing it
-with a real MCP server call requires changing only that one function.
+**Rationale:** The brief accepts a documented stub and asks whether the
+MCP flow shows *real understanding*. The architecturally important point
+is that the AI Broker never calls Meta's API directly — it issues a
+governed MCP tool call, and the MCP boundary is exactly where the
+human-approval gate and immutable logging sit. Modelling the envelope and
+`CallToolResult` shows that boundary; faking a live socket would not. The
+stub is isolated in `services/meta_stub.py` and honestly labelled as a
+stub in code, README, and audit metadata.
 
-**Production path:** Replace `_mock_meta_submission()` with a call to
-the Meta Ads MCP server. The surrounding architecture does not change.
+**Production path:** Replace `_mock_meta_submission()` with an MCP client
+`session.call_tool("create_campaign", arguments)` against the real
+`meta-ads-mcp` server. Envelope construction, the approval gate, and
+pre/post audit logging do not change.
 
 ---
 

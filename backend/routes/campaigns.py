@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from typing import Optional
 from database import get_db, AdCampaign, AdCreative, Lead
 from services.audit_service import log_event, AuditAction
-from services.meta_stub import build_meta_campaign_payload, submit_campaign
+from services.meta_stub import build_meta_campaign_payload, build_mcp_tool_call, submit_campaign
 
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
 
@@ -44,7 +44,10 @@ def launch_campaign(payload: CampaignLaunchRequest, db: Session = Depends(get_db
         campaign_name=campaign_name
     )
 
-    # LOG THE PAYLOAD BEFORE SUBMISSION — immutable record of intent
+    # Build the MCP tool-call envelope the platform would dispatch to meta-ads-mcp.
+    mcp_tool_call = build_mcp_tool_call(meta_payload)
+
+    # LOG THE INTENDED CALL BEFORE SUBMISSION — immutable record of intent.
     log_event(
         db=db,
         actor=payload.reviewer,
@@ -52,7 +55,8 @@ def launch_campaign(payload: CampaignLaunchRequest, db: Session = Depends(get_db
         entity_type="campaign",
         entity_id=campaign_id,
         metadata_json=json.dumps({
-            "meta_payload": meta_payload,
+            "mcp_tool_call": mcp_tool_call,   # JSON-RPC tools/call envelope (intent)
+            "meta_payload": meta_payload,     # the tool arguments / Meta API shape
             "creative_id": payload.creative_id,
             "lead_id": creative.lead_id,
             "stub_mode": True

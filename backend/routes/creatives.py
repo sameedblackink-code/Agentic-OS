@@ -9,6 +9,27 @@ from pydantic import BaseModel
 
 router = APIRouter(prefix="/creatives", tags=["creatives"])
 
+@router.get("/")
+def list_creatives(db: Session = Depends(get_db)):
+    results = db.query(AdCreative, Lead.name.label("lead_name"))\
+                .outerjoin(Lead, AdCreative.lead_id == Lead.id)\
+                .order_by(AdCreative.created_at.desc())\
+                .all()
+    out = []
+    for creative, lead_name in results:
+        out.append({
+            "id": creative.id,
+            "lead_id": creative.lead_id,
+            "lead_name": lead_name or "Unknown Lead",
+            "headline": creative.headline,
+            "body_copy": creative.body_copy,
+            "call_to_action": creative.call_to_action,
+            "image_url": creative.image_url,
+            "status": creative.status,
+            "created_at": creative.created_at.isoformat() if creative.created_at else None
+        })
+    return out
+
 @router.post("/generate/{lead_id}", status_code=201)
 async def generate_creative(lead_id: str, db: Session = Depends(get_db)):
     lead = db.query(Lead).filter(Lead.id == lead_id).first()
@@ -68,11 +89,54 @@ No explanation, just the JSON.
         )
         raise HTTPException(status_code=500, detail=f"LLM call failed: {str(e)}")
 
+    # ── IMAGE "GENERATION" (STUBBED) ───────────────────────────────
+    # NOTE: This is a documented stub. No image model is called. We select a
+    # static stock photo by property type and log it honestly as a stub, so the
+    # audit trail never claims an AI image model produced the asset.
+    # Production path: replace the static lookup below with a real text-to-image
+    # call (e.g. Imagen / DALL·E) and log the actual model name + returned asset.
+    IMAGE_STUB_MODEL = "static-stock-asset-stub"
+    image_prompt = f"Professional real estate photograph of a modern {lead.property_type} in {lead.location or 'Lisbon, Portugal'}, beautiful architectural styling, high-end warm sunny lighting, 8k resolution."
+
+    # Log the image request — labelled as a stub
+    log_event(
+        db=db, actor="system",
+        action_type=AuditAction.CREATIVE_IMAGE_REQUESTED,
+        entity_type="creative", entity_id=creative_id,
+        llm_model=IMAGE_STUB_MODEL,
+        prompt_snapshot=image_prompt,
+        metadata_json=json.dumps({"lead_id": lead_id, "stub": True})
+    )
+
+    # Dynamic selection of high quality asset
+    prop_type = lead.property_type.lower() if lead.property_type else ""
+    if "villa" in prop_type:
+        image_url = "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=800&q=80"
+    elif "apartment" in prop_type:
+        image_url = "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80"
+    elif "commercial" in prop_type:
+        image_url = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80"
+    else:
+        image_url = "https://images.unsplash.com/photo-1509840144524-880d329a4317?auto=format&fit=crop&w=800&q=80"
+
+    # Log the image completion — labelled as a stub (static stock asset, not generated)
+    log_event(
+        db=db, actor="system",
+        action_type=AuditAction.CREATIVE_IMAGE_COMPLETED,
+        entity_type="creative", entity_id=creative_id,
+        llm_model=IMAGE_STUB_MODEL,
+        prompt_snapshot=image_prompt,
+        output_snapshot=image_url,
+        metadata_json=json.dumps({"lead_id": lead_id, "image_url": image_url, "stub": True})
+    )
+
     creative = AdCreative(
         id=creative_id, lead_id=lead_id,
         headline=creative_data.get("headline", "Your Lisbon Property Awaits"),
         body_copy=creative_data.get("body_copy", "Contact us for exclusive listings."),
         call_to_action=creative_data.get("call_to_action", "Learn More"),
+        image_url=image_url,
+        image_prompt=image_prompt,
         llm_model=result["model"],
         prompt_used=prompt,
         status="pending_approval"
@@ -95,6 +159,8 @@ No explanation, just the JSON.
         "headline": creative.headline,
         "body_copy": creative.body_copy,
         "call_to_action": creative.call_to_action,
+        "image_url": creative.image_url,
+        "image_prompt": creative.image_prompt,
         "status": creative.status,
         "lead_id": lead_id
     }
@@ -149,4 +215,21 @@ def get_creative(creative_id: str, db: Session = Depends(get_db)):
     creative = db.query(AdCreative).filter(AdCreative.id == creative_id).first()
     if not creative:
         raise HTTPException(status_code=404, detail="Creative not found")
-    return creative
+    # Join lead to get location for dynamic ad preview
+    lead = db.query(Lead).filter(Lead.id == creative.lead_id).first()
+    return {
+        "id": creative.id,
+        "lead_id": creative.lead_id,
+        "headline": creative.headline,
+        "body_copy": creative.body_copy,
+        "call_to_action": creative.call_to_action,
+        "image_url": creative.image_url,
+        "image_prompt": creative.image_prompt,
+        "llm_model": creative.llm_model,
+        "prompt_used": creative.prompt_used,
+        "status": creative.status,
+        "approved_by": creative.approved_by,
+        "approved_at": creative.approved_at,
+        "created_at": creative.created_at,
+        "lead_location": lead.location if lead else None,
+    }

@@ -65,7 +65,7 @@ export default function LeadDetail() {
   if (!lead) return <div className="text-center mt-20 text-red-400">Lead not found.</div>;
 
   // Score SVG calculation
-  const maxScore = 8;
+  const maxScore = 11;
   const scorePct = (lead.qualification_score / maxScore) * 100;
   const radius = 45;
   const circumference = 2 * Math.PI * radius;
@@ -139,32 +139,52 @@ export default function LeadDetail() {
           <div className="glass-panel p-8">
             <h3 className="text-lg font-bold text-white mb-6">Lead Parameters & Evaluation</h3>
             
-            <div className="grid grid-cols-2 gap-6 text-sm mb-6">
+            <div className="grid grid-cols-2 gap-4 text-sm mb-6">
               <div className="bg-slate-950/40 p-4 rounded-xl border border-white/5">
                 <span className="text-slate-500 block text-xs font-semibold uppercase tracking-wider mb-1">Email Address</span>
-                <span className="font-medium text-slate-200">{lead.email}</span>
+                <span className="font-medium text-slate-200 block truncate">{lead.email}</span>
               </div>
               <div className="bg-slate-950/40 p-4 rounded-xl border border-white/5">
                 <span className="text-slate-500 block text-xs font-semibold uppercase tracking-wider mb-1">Phone Number</span>
-                <span className="font-medium text-slate-200">{lead.phone || 'Not Provided'}</span>
+                <span className="font-medium text-slate-200 block">{lead.phone || 'Not Provided'}</span>
               </div>
               <div className="bg-slate-950/40 p-4 rounded-xl border border-white/5">
                 <span className="text-slate-500 block text-xs font-semibold uppercase tracking-wider mb-1">Target Budget</span>
-                <span className="font-bold text-indigo-400">€{lead.budget?.toLocaleString()}</span>
+                <span className="font-bold text-indigo-400 block">€{lead.budget?.toLocaleString()}</span>
               </div>
               <div className="bg-slate-950/40 p-4 rounded-xl border border-white/5">
                 <span className="text-slate-500 block text-xs font-semibold uppercase tracking-wider mb-1">Property Type</span>
-                <span className="font-medium text-slate-200 capitalize">{lead.property_type}</span>
+                <span className="font-medium text-slate-200 block capitalize">{lead.property_type}</span>
               </div>
               <div className="bg-slate-950/40 p-4 rounded-xl border border-white/5">
                 <span className="text-slate-500 block text-xs font-semibold uppercase tracking-wider mb-1">Preferred Location</span>
-                <span className="font-medium text-slate-200">{lead.location || 'Portugal'}</span>
+                <span className="font-medium text-slate-200 block">{lead.location || 'Not Provided'}</span>
               </div>
               <div className="bg-slate-950/40 p-4 rounded-xl border border-white/5">
                 <span className="text-slate-500 block text-xs font-semibold uppercase tracking-wider mb-1">Timeline Urgency</span>
-                <span className="font-medium text-slate-200">
+                <span className="font-medium text-slate-200 block">
                   {lead.timeline_months ? `${lead.timeline_months} Months` : 'Flexible / Unknown'}
                 </span>
+              </div>
+              <div className="bg-slate-950/40 p-4 rounded-xl border border-white/5">
+                <span className="text-slate-500 block text-xs font-semibold uppercase tracking-wider mb-1">Needs to Sell First?</span>
+                <span className="font-medium text-slate-200 block">
+                  {lead.needs_to_sell === true ? 'Yes' : lead.needs_to_sell === false ? 'No' : 'Not Specified'}
+                </span>
+              </div>
+              <div className="bg-slate-950/40 p-4 rounded-xl border border-white/5">
+                <span className="text-slate-500 block text-xs font-semibold uppercase tracking-wider mb-1">Purpose of Purchase</span>
+                <span className="font-medium text-slate-200 block capitalize">{lead.purpose || 'Not Specified'}</span>
+              </div>
+              <div className="bg-slate-950/40 p-4 rounded-xl border border-white/5">
+                <span className="text-slate-500 block text-xs font-semibold uppercase tracking-wider mb-1">Bank Financing?</span>
+                <span className="font-medium text-slate-200 block">
+                  {lead.needs_financing === true ? 'Yes' : lead.needs_financing === false ? 'No' : 'Not Specified'}
+                </span>
+              </div>
+              <div className="bg-slate-950/40 p-4 rounded-xl border border-white/5">
+                <span className="text-slate-500 block text-xs font-semibold uppercase tracking-wider mb-1">Best Contact Time</span>
+                <span className="font-medium text-slate-200 block capitalize">{lead.contact_time || 'Not Specified'}</span>
               </div>
             </div>
 
@@ -255,9 +275,9 @@ export default function LeadDetail() {
           </h3>
           
           {/* Email Client Mockup */}
-          <div className="bg-[#0b0f19] rounded-xl border border-white/5 overflow-hidden shadow-2xl">
+          <div className="email-client-mock bg-[#0b0f19] rounded-xl border border-white/5 overflow-hidden shadow-2xl">
             {/* Header bar */}
-            <div className="bg-[#111625] px-4 py-3 flex items-center gap-2 border-b border-white/5 text-xs text-slate-400">
+            <div className="email-client-header bg-[#111625] px-4 py-3 flex items-center gap-2 border-b border-white/5 text-xs text-slate-400">
               <span className="h-3 w-3 rounded-full bg-red-500/70"></span>
               <span className="h-3 w-3 rounded-full bg-yellow-500/70"></span>
               <span className="h-3 w-3 rounded-full bg-green-500/70"></span>

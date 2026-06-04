@@ -18,6 +18,10 @@ class LeadCreate(BaseModel):
     property_type: str
     location: Optional[str] = None
     timeline_months: Optional[int] = None
+    needs_to_sell: Optional[bool] = None
+    purpose: Optional[str] = None
+    needs_financing: Optional[bool] = None
+    contact_time: Optional[str] = None
 
 class LeadResponse(BaseModel):
     id: str
@@ -42,8 +46,11 @@ def create_lead(payload: LeadCreate, db: Session = Depends(get_db)):
         budget=payload.budget,
         property_type=payload.property_type,
         timeline_months=payload.timeline_months,
-        has_phone=bool(payload.phone),
-        location=payload.location
+        location=payload.location,
+        needs_to_sell=payload.needs_to_sell,
+        purpose=payload.purpose,
+        needs_financing=payload.needs_financing,
+        contact_time=payload.contact_time
     )
 
     # Persist lead
@@ -56,6 +63,10 @@ def create_lead(payload: LeadCreate, db: Session = Depends(get_db)):
         property_type=payload.property_type,
         location=payload.location,
         timeline_months=payload.timeline_months,
+        needs_to_sell=payload.needs_to_sell,
+        purpose=payload.purpose,
+        needs_financing=payload.needs_financing,
+        contact_time=payload.contact_time,
         qualification_status=result.status,
         qualification_score=result.score,
         qualification_reason=result.reason
@@ -74,7 +85,7 @@ def create_lead(payload: LeadCreate, db: Session = Depends(get_db)):
         entity_id=lead_id,
         metadata_json=json.dumps({
             "score": result.score,
-            "threshold": 4,
+            "threshold": 6,
             "reason": result.reason,
             "budget": payload.budget,
             "property_type": payload.property_type
@@ -196,4 +207,84 @@ Requirements:
     )
 
     return {"id": email_id, "subject": subject, "body": body, "lead_id": lead_id}
+
+
+class EmailPayload(BaseModel):
+    subject: str
+    body: str
+
+@router.post("/parse-email", response_model=LeadResponse, status_code=201)
+async def parse_email_route(payload: EmailPayload, db: Session = Depends(get_db)):
+    from services.email_parser import parse_lead_email
+
+    # Parse raw email
+    extracted_data = await parse_lead_email(payload.subject, payload.body)
+
+    # Run qualification
+    result = qualify_lead(
+        budget=extracted_data["budget"],
+        property_type=extracted_data["property_type"],
+        timeline_months=extracted_data["timeline_months"],
+        location=extracted_data["location"],
+        needs_to_sell=extracted_data["needs_to_sell"],
+        purpose=extracted_data["purpose"],
+        needs_financing=extracted_data["needs_financing"],
+        contact_time=extracted_data["contact_time"]
+    )
+
+    lead_id = str(uuid.uuid4())
+
+    # Create Lead
+    lead = Lead(
+        id=lead_id,
+        name=extracted_data["name"],
+        email=extracted_data["email"],
+        phone=extracted_data["phone"],
+        budget=extracted_data["budget"],
+        property_type=extracted_data["property_type"],
+        location=extracted_data["location"],
+        timeline_months=extracted_data["timeline_months"],
+        needs_to_sell=extracted_data["needs_to_sell"],
+        purpose=extracted_data["purpose"],
+        needs_financing=extracted_data["needs_financing"],
+        contact_time=extracted_data["contact_time"],
+        qualification_status=result.status,
+        qualification_score=result.score,
+        qualification_reason=result.reason
+    )
+    db.add(lead)
+    db.commit()
+    db.refresh(lead)
+
+    # Log audit event
+    action = AuditAction.LEAD_QUALIFIED if result.status == "qualified" else AuditAction.LEAD_NOT_QUALIFIED
+    log_event(
+        db=db,
+        actor="email_parsing_agent",
+        action_type=action,
+        entity_type="lead",
+        entity_id=lead_id,
+        metadata_json=json.dumps({
+            "source": "email_parsed",
+            "subject": payload.subject,
+            "score": result.score,
+            "threshold": 6,
+            "reason": result.reason,
+            "budget": extracted_data["budget"],
+            "property_type": extracted_data["property_type"]
+        })
+    )
+
+    return LeadResponse(
+        id=lead.id,
+        name=lead.name,
+        email=lead.email,
+        budget=lead.budget,
+        property_type=lead.property_type,
+        qualification_status=lead.qualification_status,
+        qualification_score=lead.qualification_score,
+        qualification_reason=lead.qualification_reason,
+        created_at=str(lead.created_at)
+    )
+
 

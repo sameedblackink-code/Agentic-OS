@@ -11,57 +11,72 @@ def qualify_lead(
     budget: float,
     property_type: str,
     timeline_months: int = None,
-    has_phone: bool = False,
-    location: str = None
+    location: str = None,
+    needs_to_sell: bool = None,
+    purpose: str = None,
+    needs_financing: bool = None,
+    contact_time: str = None
 ) -> QualificationResult:
     """
     Rule-based qualification engine.
-    Rules are explicit and documented — in production, these would be
-    stored in a config table the client controls, not hardcoded.
+    Rules are based on client requirements.
+    In production, thresholds and scores would be configurable.
     """
     score = 0
     reasons = []
 
-    # Budget scoring (most important signal)
-    if budget >= 300_000:
-        score += 3
-        reasons.append("High-value budget (>=€300k)")
-    elif budget >= 150_000:
+    # Location
+    if location and str(location).strip():
+        score += 1
+        reasons.append("Location provided")
+
+    # Property type
+    if property_type and str(property_type).strip():
+        score += 1
+        reasons.append("Property type provided")
+
+    # Needs to sell
+    if needs_to_sell is False:
         score += 2
-        reasons.append("Mid-range budget (€150k–€300k)")
-    else:
+        reasons.append("Does not need to sell first")
+    elif needs_to_sell is True:
         score += 1
-        reasons.append("Budget below threshold (<€150k)")
+        reasons.append("Needs to sell first")
 
-    # Property type (must have one selected)
-    valid_types = {"apartment", "villa", "commercial"}
-    if property_type and property_type.lower() in valid_types:
+    # Purpose
+    if purpose and str(purpose).strip():
         score += 1
-        reasons.append(f"Valid property type: {property_type}")
-    else:
-        reasons.append("No valid property type selected")
+        reasons.append("Purpose provided")
 
-    # Timeline (urgency signal)
+    # Budget (Any amount = +1)
+    if budget is not None:
+        score += 1
+        reasons.append("Budget provided")
+
+    # Timeline
     if timeline_months is not None:
-        if timeline_months <= 3:
-            score += 2
-            reasons.append("Urgent timeline (<=3 months)")
+        if timeline_months < 3:
+            score += 3
+            reasons.append("Urgent timeline (<3 months)")
         elif timeline_months <= 6:
+            score += 2
+            reasons.append("Active timeline (3-6 months)")
+        else:
             score += 1
-            reasons.append("Active timeline (<=6 months)")
+            reasons.append("Long-term timeline (6+ months)")
 
-    # Contact completeness
-    if has_phone:
+    # Needs financing
+    if needs_financing is not None:
         score += 1
-        reasons.append("Phone number provided")
+        reasons.append("Financing info provided")
 
-    # Location specificity
-    if location and len(location.strip()) > 2:
+    # Contact time
+    if contact_time and str(contact_time).strip():
         score += 1
-        reasons.append("Specific location provided")
+        reasons.append("Contact time provided")
 
-    # Qualification threshold — document this assumption in ADR
-    threshold = 4
+    # Qualification threshold (Assumed 6 based on requirements)
+    threshold = 6
     status = "qualified" if score >= threshold else "not_qualified"
 
     return QualificationResult(

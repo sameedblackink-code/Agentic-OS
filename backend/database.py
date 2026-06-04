@@ -23,6 +23,10 @@ class Lead(Base):
     property_type = Column(String, nullable=False)  # apartment/villa/commercial
     location = Column(String, nullable=True)
     timeline_months = Column(Integer, nullable=True)
+    needs_to_sell = Column(Boolean, nullable=True)
+    purpose = Column(String, nullable=True)
+    needs_financing = Column(Boolean, nullable=True)
+    contact_time = Column(String, nullable=True)
     qualification_status = Column(String, default="pending")  # qualified/not_qualified/pending
     qualification_score = Column(Integer, default=0)
     qualification_reason = Column(Text, nullable=True)
@@ -53,6 +57,8 @@ class AdCreative(Base):
     headline = Column(String, nullable=False)
     body_copy = Column(Text, nullable=False)
     call_to_action = Column(String, nullable=True)
+    image_url = Column(String, nullable=True)
+    image_prompt = Column(Text, nullable=True)
     llm_model = Column(String, nullable=False)
     prompt_used = Column(Text, nullable=False)       # Full prompt logged — EU AI Act
     status = Column(String, default="pending_approval")  # pending_approval/approved/rejected
@@ -94,6 +100,15 @@ class AuditLog(Base):
     # Meta/additional context
     metadata_json = Column(Text, nullable=True)     # Any extra structured context
     ip_address = Column(String, nullable=True)      # For future auth layer
+    # ── Tamper-evidence (hash chain) ──────────────────────────────
+    # seq        : monotonic insertion order (chain position)
+    # prev_hash  : entry_hash of the previous row (GENESIS for the first)
+    # entry_hash : sha256 over this row's content + prev_hash
+    # Any edit/delete/reorder of a past row breaks every subsequent hash,
+    # which /audit/verify detects. This makes append-only verifiable, not just promised.
+    seq = Column(Integer, nullable=False, index=True)
+    prev_hash = Column(String, nullable=False)
+    entry_hash = Column(String, nullable=False, index=True)
 
 def create_tables():
     Base.metadata.create_all(bind=engine)

@@ -5,21 +5,45 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini")  # "anthropic" | "openai" | "gemini"
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "mock")  # "anthropic" | "openai" | "gemini" | "mock"
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "gemini-2.5-flash")
 
+
+def _provider_api_key(provider: str) -> str:
+    return {
+        "anthropic": ANTHROPIC_API_KEY,
+        "openai": OPENAI_API_KEY,
+        "gemini": GEMINI_API_KEY,
+    }.get(provider, "")
+
+
 async def call_llm(prompt: str, system_prompt: str = None, max_tokens: int = 800) -> dict:
     """
     Single entry point for all LLM calls.
     Returns: { "model": str, "output": str, "prompt": str }
-    Raises: Exception on failure — callers must handle and log failure to audit log.
+
+    Mock behaviour is explicit and honest:
+      - LLM_PROVIDER=mock              -> deterministic mock, model reported as "mock-llm".
+      - real provider but no API key   -> mock fallback, model reported as "mock-llm-fallback"
+                                          and a loud warning is printed.
+    The model name written to the audit trail always reflects what actually ran,
+    so a mock response is never logged as if a real model produced it.
     """
-    # Force mock if specified in env, or if API key is obviously invalid
-    is_dummy_key = GEMINI_API_KEY.startswith("AIzaSyD3DA") or "your_key" in GEMINI_API_KEY or not GEMINI_API_KEY
-    if LLM_PROVIDER == "mock" or (LLM_PROVIDER == "gemini" and is_dummy_key):
+    # Explicit mock mode — run the full flow end to end with no external API.
+    if LLM_PROVIDER == "mock":
+        output = _generate_mock_response(prompt)
+        return {"model": "mock-llm", "output": output, "prompt": prompt}
+
+    # Real provider selected but no usable key: fall back to mock, and say so loudly.
+    api_key = _provider_api_key(LLM_PROVIDER)
+    if not api_key or "your_key" in api_key:
+        print(
+            f"[llm] WARNING: provider '{LLM_PROVIDER}' selected but no valid API key found. "
+            f"Falling back to deterministic mock mode. Set a real key, or LLM_PROVIDER=mock to silence this."
+        )
         output = _generate_mock_response(prompt)
         return {"model": "mock-llm-fallback", "output": output, "prompt": prompt}
 
@@ -41,6 +65,18 @@ import re
 import json
 
 def _generate_mock_response(prompt: str) -> str:
+    # Check if it's an email parsing prompt
+    if "extract" in prompt.lower() and "subject" in prompt.lower():
+        subject_match = re.search(r"Email Subject:\s*([^\n]+)", prompt)
+        body_match = re.search(r"Email Body:\s*(.*)", prompt, re.DOTALL)
+        
+        subject = subject_match.group(1).strip() if subject_match else ""
+        body = body_match.group(1).strip() if body_match else ""
+        
+        from services.email_parser import regex_parse_email
+        parsed_data = regex_parse_email(subject, body)
+        return json.dumps(parsed_data)
+
     # Check if it's an email prompt
     if "email" in prompt.lower() or "outreach" in prompt.lower():
         name_match = re.search(r"Name:\s*([^\n]+)", prompt)
